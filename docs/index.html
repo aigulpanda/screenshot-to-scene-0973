@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Evaluate, compare, and prioritize product features using the RICE framework."
+    />
+    <title>RICE Prioritization Tool</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --canvas: #f7f5f0;
+        --surface: #ffffff;
+        --line: #dedad2;
+        --ink: #292b27;
+        --muted: #696d68;
+        --accent: #34495e;
+        --accent-soft: color-mix(in srgb, var(--accent) 11%, white);
+        --radius: 4px;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 320px;
+        margin: 0;
+        background: var(--canvas);
+        color: var(--ink);
+        font-size: 15px;
+        line-height: 1.55;
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      .page-shell {
+        width: min(1120px, calc(100% - 64px));
+        margin-inline: auto;
+        padding-block: 34px 72px;
+      }
+
+      .site-header {
+        display: flex;
+        align-items: center;
+        min-height: 36px;
+      }
+
+      .brand-mark {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--accent);
+        font-size: 13px;
+        font-weight: 750;
+      }
+
+      .brand-symbol {
+        display: inline-grid;
+        width: 30px;
+        height: 30px;
+        place-items: center;
+        border: 1px solid var(--accent);
+        border-radius: var(--radius);
+        font-size: 11px;
+      }
+
+      .intro {
+        max-width: 790px;
+        padding-block: 66px 54px;
+      }
+
+      .eyebrow,
+      .section-number {
+        margin: 0;
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      h1,
+      h2,
+      p {
+        margin-top: 0;
+      }
+
+      h1 {
+        max-width: 690px;
+        margin-bottom: 16px;
+        font-size: 48px;
+        font-weight: 650;
+        line-height: 1.08;
+      }
+
+      .intro-subtitle {
+        max-width: 670px;
+        margin-bottom: 18px;
+        color: var(--muted);
+        font-size: 18px;
+      }
+
+      .method-copy {
+        max-width: 690px;
+        margin-bottom: 24px;
+        color: var(--muted);
+      }
+
+      .formula {
+        display: inline-block;
+        margin: 0;
+        padding: 10px 14px;
+        border-left: 2px solid var(--accent);
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 14px;
+        font-weight: 650;
+      }
+
+      .content-section {
+        padding-block: 34px 42px;
+        border-top: 1px solid var(--line);
+      }
+
+      .section-heading {
+        display: flex;
+        align-items: baseline;
+        gap: 14px;
+        margin-bottom: 26px;
+      }
+
+      .section-number {
+        flex: 0 0 auto;
+      }
+
+      h2 {
+        margin-bottom: 0;
+        font-size: 24px;
+        font-weight: 650;
+        line-height: 1.25;
+      }
+
+      .calculator-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 310px;
+        align-items: stretch;
+        gap: 40px;
+      }
+
+      .fields-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-content: start;
+        gap: 20px 22px;
+      }
+
+      .field {
+        min-width: 0;
+      }
+
+      .field-wide {
+        grid-column: 1 / -1;
+      }
+
+      .field-label {
+        display: block;
+        margin-bottom: 7px;
+        font-size: 14px;
+        font-weight: 650;
+      }
+
+      .field-control {
+        display: block;
+        width: 100%;
+        min-height: 46px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        outline: none;
+        background: var(--surface);
+        color: var(--ink);
+        transition: border-color 120ms ease, box-shadow 120ms ease;
+      }
+
+      .field-control::placeholder {
+        color: #777b76;
+        opacity: 1;
+      }
+
+      .field-control:focus-visible {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 19%, transparent);
+      }
+
+      .field-control[aria-invalid="true"] {
+        border-color: var(--accent);
+      }
+
+      .field-help,
+      .field-error {
+        min-height: 1.35em;
+        margin: 7px 0 0;
+        font-size: 12px;
+        line-height: 1.4;
+      }
+
+      .field-help {
+        color: var(--muted);
+      }
+
+      .field-error {
+        color: var(--accent);
+        font-weight: 650;
+      }
+
+      .score-panel {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        min-height: 100%;
+        padding: 26px;
+        border-radius: var(--radius);
+        background: var(--accent);
+        color: var(--surface);
+      }
+
+      .score-label {
+        margin: 0 0 16px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .score-value {
+        min-height: 1.1em;
+        margin: 0 0 18px;
+        font-size: 48px;
+        font-weight: 650;
+        line-height: 1.1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .score-explainer {
+        margin: 0 0 24px;
+        color: color-mix(in srgb, var(--surface) 82%, var(--accent));
+        font-size: 12px;
+      }
+
+      .score-actions {
+        display: grid;
+        width: 100%;
+        gap: 9px;
+        margin-top: auto;
+      }
+
+      .button {
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 16px;
+        border: 1px solid transparent;
+        border-radius: var(--radius);
+        font-size: 14px;
+        font-weight: 650;
+        transition: background-color 120ms ease, border-color 120ms ease;
+      }
+
+      .button:focus-visible {
+        outline: 3px solid color-mix(in srgb, var(--surface) 74%, var(--accent));
+        outline-offset: 2px;
+      }
+
+      .button-primary {
+        background: var(--surface);
+        color: var(--accent);
+      }
+
+      .button-primary:hover:not(:disabled) {
+        background: var(--accent-soft);
+      }
+
+      .button-primary:disabled {
+        cursor: not-allowed;
+        opacity: 0.58;
+      }
+
+      .button-secondary {
+        border-color: color-mix(in srgb, var(--surface) 55%, var(--accent));
+        background: transparent;
+        color: var(--surface);
+      }
+
+      .button-secondary:hover {
+        background: color-mix(in srgb, var(--surface) 12%, var(--accent));
+      }
+
+      .backlog-section {
+        padding-top: 38px;
+      }
+
+      .empty-state {
+        margin: 0;
+        padding: 24px 18px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--surface);
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .table-scroll {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--surface);
+        scrollbar-color: var(--line) transparent;
+      }
+
+      .backlog-table {
+        width: 100%;
+        min-width: 720px;
+        border-collapse: collapse;
+        text-align: left;
+      }
+
+      .backlog-table th,
+      .backlog-table td {
+        padding: 13px 15px;
+        border-bottom: 1px solid var(--line);
+        white-space: nowrap;
+      }
+
+      .backlog-table th {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .backlog-table td {
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .backlog-table tbody tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .backlog-table td:first-child {
+        max-width: 260px;
+        overflow: hidden;
+        font-weight: 650;
+        text-overflow: ellipsis;
+      }
+
+      .backlog-table td:last-child {
+        color: var(--accent);
+        font-weight: 700;
+      }
+
+      .chart-section {
+        margin-top: 34px;
+        padding-top: 25px;
+        border-top: 1px solid var(--line);
+      }
+
+      .chart-heading {
+        margin-bottom: 20px;
+        font-size: 19px;
+      }
+
+      .priority-chart {
+        display: grid;
+        gap: 16px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .chart-row {
+        display: grid;
+        grid-template-columns: minmax(110px, 190px) minmax(50px, 1fr) 72px;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .chart-name,
+      .chart-score {
+        overflow: hidden;
+        font-size: 13px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .chart-name {
+        font-weight: 600;
+      }
+
+      .bar-track {
+        display: block;
+        width: 100%;
+        height: 15px;
+        overflow: hidden;
+        border-radius: 2px;
+        background: var(--accent-soft);
+      }
+
+      .bar-fill {
+        display: block;
+        width: 0;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--accent);
+      }
+
+      .chart-score {
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+      }
+
+      @media (max-width: 760px) {
+        .page-shell {
+          width: min(100% - 40px, 600px);
+          padding-block: 22px 48px;
+        }
+
+        .intro {
+          padding-block: 46px 38px;
+        }
+
+        h1 {
+          font-size: 38px;
+        }
+
+        .calculator-layout {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 24px;
+        }
+
+        .score-panel {
+          min-height: 300px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .page-shell {
+          width: calc(100% - 32px);
+        }
+
+        .intro-subtitle {
+          font-size: 16px;
+        }
+
+        .fields-grid {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 16px;
+        }
+
+        .field-wide {
+          grid-column: auto;
+        }
+
+        .section-heading {
+          gap: 10px;
+        }
+
+        h2 {
+          font-size: 22px;
+        }
+
+        .chart-row {
+          grid-template-columns: minmax(80px, 1fr) minmax(36px, 1.3fr) 64px;
+          gap: 9px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <div class="brand-mark" aria-label="RICE Prioritization Tool">
+          <span class="brand-symbol" aria-hidden="true">RICE</span>
+          <span>RICE Prioritization Tool</span>
+        </div>
+      </header>
+
+      <main>
+        <section class="intro" aria-labelledby="page-title">
+          <p class="eyebrow">A framework for product decisions</p>
+          <h1 id="page-title">Prioritize with confidence.</h1>
+          <p class="intro-subtitle">Evaluate, compare, and prioritize product features using the RICE framework.</p>
+          <p class="method-copy">
+            RICE compares the people a feature reaches with its expected impact and confidence, balanced against the effort required. Use the same estimates across initiatives to make trade-offs easier to see.
+          </p>
+          <p class="formula">RICE Score = (Reach × Impact × Confidence) / Effort</p>
+        </section>
+
+        <section class="content-section" aria-labelledby="calculator-title">
+          <div class="section-heading">
+            <p class="section-number">01</p>
+            <h2 id="calculator-title">RICE Calculator</h2>
+          </div>
+
+          <form id="rice-form" class="calculator-layout" novalidate>
+            <div class="fields-grid">
+              <div class="field field-wide">
+                <label class="field-label" for="feature-name">Feature Name</label>
+                <input
+                  class="field-control"
+                  id="feature-name"
+                  name="featureName"
+                  type="text"
+                  placeholder="e.g. Improved onboarding"
+                  autocomplete="off"
+                  aria-describedby="feature-name-help feature-name-error"
+                  aria-invalid="false"
+                />
+                <p class="field-help" id="feature-name-help">Enter the name of the product feature or initiative.</p>
+                <p class="field-error" id="feature-name-error" aria-live="polite"></p>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="reach">Reach</label>
+                <input
+                  class="field-control"
+                  id="reach"
+                  name="reach"
+                  type="number"
+                  min="0"
+                  step="1"
+                  inputmode="numeric"
+                  placeholder="e.g. 1000"
+                  aria-describedby="reach-help reach-error"
+                  aria-invalid="false"
+                />
+                <p class="field-help" id="reach-help">Number of users affected per quarter.</p>
+                <p class="field-error" id="reach-error" aria-live="polite"></p>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="impact">Impact</label>
+                <select
+                  class="field-control"
+                  id="impact"
+                  name="impact"
+                  required
+                  aria-describedby="impact-help impact-error"
+                  aria-invalid="false"
+                >
+                  <option value="" selected disabled>Select impact</option>
+                  <option value="3">3 — Massive</option>
+                  <option value="2">2 — High</option>
+                  <option value="1">1 — Medium</option>
+                  <option value="0.5">0.5 — Low</option>
+                  <option value="0.25">0.25 — Minimal</option>
+                </select>
+                <p class="field-help" id="impact-help">Expected impact on each user in relation to your product goal.</p>
+                <p class="field-error" id="impact-error" aria-live="polite"></p>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="confidence">Confidence</label>
+                <select
+                  class="field-control"
+                  id="confidence"
+                  name="confidence"
+                  required
+                  aria-describedby="confidence-help confidence-error"
+                  aria-invalid="false"
+                >
+                  <option value="" selected disabled>Select confidence</option>
+                  <option value="100">100% — High</option>
+                  <option value="80">80% — Medium</option>
+                  <option value="50">50% — Low</option>
+                </select>
+                <p class="field-help" id="confidence-help">How confident are you in your estimates?</p>
+                <p class="field-error" id="confidence-error" aria-live="polite"></p>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="effort">Effort</label>
+                <input
+                  class="field-control"
+                  id="effort"
+                  name="effort"
+                  type="number"
+                  min="0.5"
+                  step="any"
+                  inputmode="decimal"
+                  placeholder="e.g. 2"
+                  aria-describedby="effort-help effort-error"
+                  aria-invalid="false"
+                />
+                <p class="field-help" id="effort-help">Total team effort in person-months.</p>
+                <p class="field-error" id="effort-error" aria-live="polite"></p>
+              </div>
+            </div>
+
+            <aside class="score-panel" aria-labelledby="score-label">
+              <p class="score-label" id="score-label">RICE Score</p>
+              <output class="score-value" id="score-result" aria-live="polite" aria-atomic="true">—</output>
+              <p class="score-explainer">Reach × Impact × Confidence ÷ Effort</p>
+              <div class="score-actions">
+                <button class="button button-primary" id="add-feature" type="submit" disabled>Add feature</button>
+                <button class="button button-secondary" id="reset-form" type="button">Reset</button>
+              </div>
+            </aside>
+          </form>
+        </section>
+
+        <section class="content-section backlog-section" aria-labelledby="backlog-title">
+          <div class="section-heading">
+            <p class="section-number">02</p>
+            <h2 id="backlog-title">Feature Prioritization</h2>
+          </div>
+
+          <p class="empty-state" id="empty-state">Add your first feature to start comparing priorities.</p>
+          <div class="table-scroll" id="table-scroll" tabindex="0" aria-label="Scrollable feature backlog" hidden>
+            <table class="backlog-table">
+              <thead>
+                <tr>
+                  <th scope="col">Feature</th>
+                  <th scope="col">Reach</th>
+                  <th scope="col">Impact</th>
+                  <th scope="col">Confidence</th>
+                  <th scope="col">Effort</th>
+                  <th scope="col">RICE Score</th>
+                </tr>
+              </thead>
+              <tbody id="feature-rows"></tbody>
+            </table>
+          </div>
+
+          <div class="chart-section" aria-labelledby="chart-title">
+            <h3 class="chart-heading" id="chart-title">Feature Priority</h3>
+            <ol class="priority-chart" id="priority-chart" aria-label="Features ranked by RICE score"></ol>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      (() => {
+        const form = document.querySelector("#rice-form");
+        const fields = {
+          featureName: document.querySelector("#feature-name"),
+          reach: document.querySelector("#reach"),
+          impact: document.querySelector("#impact"),
+          confidence: document.querySelector("#confidence"),
+          effort: document.querySelector("#effort"),
+        };
+        const scoreResult = document.querySelector("#score-result");
+        const addButton = document.querySelector("#add-feature");
+        const resetButton = document.querySelector("#reset-form");
+        const emptyState = document.querySelector("#empty-state");
+        const tableScroll = document.querySelector("#table-scroll");
+        const featureRows = document.querySelector("#feature-rows");
+        const priorityChart = document.querySelector("#priority-chart");
+        const errors = {
+          featureName: document.querySelector("#feature-name-error"),
+          reach: document.querySelector("#reach-error"),
+          impact: document.querySelector("#impact-error"),
+          confidence: document.querySelector("#confidence-error"),
+          effort: document.querySelector("#effort-error"),
+        };
+
+        const features = [];
+        const touched = new Set();
+        let attemptedSubmit = false;
+
+        function validate() {
+          const reachValue = fields.reach.value.trim();
+          const reachNumber = Number(reachValue);
+          const impactValue = fields.impact.value;
+          const confidenceValue = fields.confidence.value;
+          const effortValue = fields.effort.value.trim();
+          const effortNumber = Number(effortValue);
+          const validationErrors = {
+            featureName: fields.featureName.value.trim() ? "" : "Enter a feature name.",
+            reach: !reachValue
+              ? "Enter the number of users affected."
+              : Number.isSafeInteger(reachNumber) && reachNumber >= 0
+                ? ""
+                : "Enter a non-negative whole number.",
+            impact: ["3", "2", "1", "0.5", "0.25"].includes(impactValue)
+              ? ""
+              : "Select an impact level.",
+            confidence: ["100", "80", "50"].includes(confidenceValue)
+              ? ""
+              : "Select a confidence level.",
+            effort: !effortValue
+              ? "Enter the total team effort."
+              : Number.isFinite(effortNumber) && (effortNumber === 0.5 || (effortNumber >= 1 && Number.isInteger(effortNumber)))
+                ? ""
+                : "Use 0.5 or a positive whole number.",
+          };
+          return validationErrors;
+        }
+
+        function hasValidParameters(validationErrors) {
+          return !validationErrors.reach && !validationErrors.impact && !validationErrors.confidence && !validationErrors.effort;
+        }
+
+        function getScore(validationErrors) {
+          if (!hasValidParameters(validationErrors)) return null;
+          const reach = Number(fields.reach.value);
+          const impact = Number(fields.impact.value);
+          const confidence = Number(fields.confidence.value) / 100;
+          const effort = Number(fields.effort.value);
+          return (reach * impact * confidence) / effort;
+        }
+
+        function updateForm() {
+          const validationErrors = validate();
+          const score = getScore(validationErrors);
+          scoreResult.textContent = score === null || !Number.isFinite(score) ? "—" : score.toFixed(2);
+          addButton.disabled = Boolean(validationErrors.featureName) || !hasValidParameters(validationErrors);
+
+          for (const [name, field] of Object.entries(fields)) {
+            const shouldShow = attemptedSubmit || touched.has(name);
+            const message = shouldShow ? validationErrors[name] : "";
+            errors[name].textContent = message;
+            field.setAttribute("aria-invalid", message ? "true" : "false");
+          }
+        }
+
+        function appendCell(row, value) {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.append(cell);
+        }
+
+        function sortedFeatures() {
+          return [...features].sort((a, b) => b.score - a.score || a.order - b.order);
+        }
+
+        function renderBacklog() {
+          const ranked = sortedFeatures();
+          emptyState.hidden = ranked.length > 0;
+          tableScroll.hidden = ranked.length === 0;
+          featureRows.replaceChildren();
+          priorityChart.replaceChildren();
+
+          for (const [index, feature] of ranked.entries()) {
+            const row = document.createElement("tr");
+            appendCell(row, feature.name);
+            appendCell(row, new Intl.NumberFormat("en-US").format(feature.reach));
+            appendCell(row, feature.impactLabel);
+            appendCell(row, feature.confidenceLabel);
+            appendCell(row, String(feature.effort));
+            appendCell(row, feature.score.toFixed(2));
+            featureRows.append(row);
+
+            const chartRow = document.createElement("li");
+            chartRow.className = "chart-row";
+            chartRow.setAttribute("aria-label", `${index + 1}. ${feature.name}, RICE score ${feature.score.toFixed(2)}`);
+
+            const name = document.createElement("span");
+            name.className = "chart-name";
+            name.textContent = feature.name;
+
+            const track = document.createElement("span");
+            track.className = "bar-track";
+            track.setAttribute("aria-hidden", "true");
+            const fill = document.createElement("span");
+            fill.className = "bar-fill";
+            const maxScore = ranked[0]?.score ?? 0;
+            fill.style.width = maxScore > 0 ? `${(feature.score / maxScore) * 100}%` : "0%";
+            track.append(fill);
+
+            const score = document.createElement("span");
+            score.className = "chart-score";
+            score.textContent = feature.score.toFixed(2);
+
+            chartRow.append(name, track, score);
+            priorityChart.append(chartRow);
+          }
+        }
+
+        for (const [name, field] of Object.entries(fields)) {
+          field.addEventListener("input", updateForm);
+          field.addEventListener("change", updateForm);
+          field.addEventListener("blur", () => {
+            touched.add(name);
+            updateForm();
+          });
+        }
+
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          attemptedSubmit = true;
+          const validationErrors = validate();
+          const score = getScore(validationErrors);
+          updateForm();
+
+          if (validationErrors.featureName || !hasValidParameters(validationErrors) || score === null || !Number.isFinite(score)) return;
+
+          features.push({
+            name: fields.featureName.value.trim(),
+            reach: Number(fields.reach.value),
+            impactLabel: fields.impact.selectedOptions[0].textContent,
+            confidenceLabel: fields.confidence.selectedOptions[0].textContent,
+            effort: Number(fields.effort.value),
+            score,
+            order: features.length,
+          });
+
+          renderBacklog();
+          form.reset();
+          touched.clear();
+          attemptedSubmit = false;
+          updateForm();
+          fields.featureName.focus();
+        });
+
+        resetButton.addEventListener("click", () => {
+          form.reset();
+          touched.clear();
+          attemptedSubmit = false;
+          updateForm();
+        });
+
+        updateForm();
+        renderBacklog();
+      })();
+    </script>
+  </body>
+</html>

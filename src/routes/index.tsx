@@ -1,23 +1,34 @@
 import { createFileRoute } from "@tanstack/react-router";
+import riceToolHtml from "../../docs/index.html?raw";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "RICE Prioritization Tool | Feature Prioritization" },
+      {
+        name: "description",
+        content: "Calculate RICE scores, compare product features, and rank a backlog by priority.",
+      },
+      { property: "og:title", content: "RICE Prioritization Tool | Feature Prioritization" },
+      {
+        property: "og:description",
+        content: "Calculate RICE scores, compare product features, and rank a backlog by priority.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <iframe
+      className="fixed inset-0 block h-dvh w-full border-0 bg-background"
+      title="RICE Prioritization Tool"
+      srcDoc={riceToolHtml}
+      loading="eager"
+      allow="clipboard-read; clipboard-write"
+    />
   );
 }
